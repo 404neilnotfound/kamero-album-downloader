@@ -1,0 +1,20 @@
+# Downloaded photos & manifests
+downloads/
+
+# Build artifacts & compiled executables
+*.exe
+*.spec
+build/
+dist/
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS / Editor files
+Thumbs.db
+.DS_Store
+.vscode/

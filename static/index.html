@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kamero Hi-Res Album Downloader</title>
+  <style>
+    :root {
+      /* 5-stop Deep Teal Gradient Palette (Widgets, Headers, Active Controls) */
+      --t1: #002526;
+      --t2: #003D40;
+      --t3: #00555A;
+      --t4: #006D73;
+      --t5: #00858C;
+
+      /* Graphite Dark Mode Reading Surfaces */
+      --bg: #002526;
+      --surface: #14181b;
+      --surface-elevated: #1b2024;
+      --surface-alt: #0f1316;
+      --text: #eef2f6;
+      --muted: #aeb8c4;
+      --border: #252d33;
+      --border-bright: #00858C;
+      --accent: #5eead4;
+      --accent-soft: #b2f5ea;
+
+      --mint: #34d399;
+      --mint-bg: rgba(16, 185, 129, 0.14);
+      --coral: #fb7185;
+      --coral-bg: rgba(244, 63, 94, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --violet: #c4b5fd;
+      --violet-bg: rgba(139, 92, 246, 0.16);
+
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      --radius: 11px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: linear-gradient(180deg, #002526 0%, #0d1314 38%, #0b0e10 100%);
+      color: var(--text);
+      line-height: 1.68;
+      font-size: 16px;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, #101316 0%, #002526 32%, #003D40 68%, #00555A 100%);
+      color: #eef2f6;
+      padding: 15px 20px 13px;
+      border-bottom: 1px solid var(--t4);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      background: linear-gradient(135deg, #006D73 0%, #00858C 100%);
+      border: 1px solid rgba(178, 245, 234, 0.38);
+      color: #eef2f6;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      padding: 4px 11px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .app-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      color: #eef2f6;
+    }
+
+    .status-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid var(--t4);
+      background: #0f1316;
+      color: var(--accent-soft);
+    }
+
+    .status-pill.running {
+      background: linear-gradient(135deg, #00555A 0%, #00858C 100%);
+      border-color: var(--accent);
+      color: #eef2f6;
+    }
+
+    .status-pill.done {
+      background: var(--mint-bg);
+      border-color: var(--mint);
+      color: var(--mint);
+    }
+
+    .status-pill.error {
+      background: var(--coral-bg);
+      border-color: var(--coral);
+      color: var(--coral);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    .hero-strip {
+      background: linear-gradient(135deg, #002526 0%, #003D40 55%, #00555A 100%);
+      border: 1px solid var(--t4);
+      border-left: 5px solid var(--t5);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .hero-strip p {
+      margin: 0;
+      color: var(--text);
+      font-size: 14.5px;
+    }
+
+    .hero-strip code {
+      background: #0f1316;
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+    }
+
+    details.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.card > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 700;
+      color: var(--text);
+      background: #1f2328;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.card > summary::-webkit-details-marker { display: none; }
+
+    details.card[open] > summary {
+      border-bottom: 1px solid var(--t4);
+      background: linear-gradient(90deg, #002526 0%, #003D40 48%, #00555A 100%);
+      color: #eef2f6;
+    }
+
+    .card-body {
+      padding: 16px 18px;
+    }
+
+    .lab-box {
+      background: linear-gradient(145deg, #002526 0%, #003D40 48%, #00555A 100%);
+      border: 1.5px solid var(--t5);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .lab-output {
+      background: #13161a;
+      border: 1px solid var(--t4);
+      border-radius: 8px;
+      padding: 14px 16px;
+      color: var(--text);
+    }
+
+    .section-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-soft);
+      margin-bottom: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="text"], input[type="url"] {
+      flex: 1 1 360px;
+      background: #0f1316;
+      color: var(--text);
+      border: 1px solid var(--t4);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="text"]:focus, input[type="url"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #006D73 0%, #00858C 100%);
+      color: #eef2f6;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.12); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-danger {
+      background: var(--coral-bg);
+      color: var(--coral);
+      border: 1px solid var(--coral);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(178, 245, 234, 0.25);
+      background: rgba(18, 20, 23, 0.65);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #00555A 0%, #006D73 50%, #00858C 100%);
+      color: #eef2f6;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .choice-btn {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid rgba(178, 245, 234, 0.25);
+      background: #16191d;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn.active {
+      background: linear-gradient(135deg, #006D73 0%, #00858C 100%);
+      color: #eef2f6;
+      border-color: var(--accent-soft);
+    }
+
+    .gallery-meta {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gallery-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0 0 2px;
+      color: var(--text);
+    }
+
+    .gallery-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .albums-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .album-card {
+      background: #15181c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .album-card.selected {
+      background: linear-gradient(145deg, #0f1c1e 0%, #003D40 100%);
+      border-color: var(--t5);
+    }
+
+    .album-cover {
+      width: 58px;
+      height: 58px;
+      border-radius: 7px;
+      object-fit: cover;
+      background: #0f1316;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .album-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .album-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .album-count {
+      font-size: 13px;
+      color: var(--accent);
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .stat-tile {
+      background: #15181c;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: #0f1316;
+      border: 1px solid var(--t3);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00555A 0%, #00858C 60%, #5eead4 100%);
+      transition: width 0.2s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .recent-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .photo-tile {
+      background: #15181c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 12px;
+    }
+
+    .photo-tile img {
+      width: 100%;
+      height: 108px;
+      object-fit: cover;
+      display: block;
+      background: #0f1316;
+    }
+
+    .photo-tile-body {
+      padding: 7px 9px;
+    }
+
+    .photo-filename {
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .photo-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge.downloaded { background: var(--mint-bg); color: var(--mint); }
+    .badge.skipped { background: var(--amber-bg); color: var(--amber); }
+    .badge.failed { background: var(--coral-bg); color: var(--coral); }
+
+    .callout {
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      margin-top: 10px;
+    }
+
+    .callout.error {
+      background: var(--coral-bg);
+      border: 1px solid var(--coral);
+      color: #fecdd3;
+    }
+
+    .callout.info {
+      background: #0f1c1e;
+      border: 1px solid var(--t4);
+      color: var(--accent-soft);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: linear-gradient(90deg, #003D40 0%, #00555A 55%, #006D73 100%);
+      color: #eef2f6;
+    }
+
+    tr:nth-child(odd) td { background: #15181c; }
+    tr:nth-child(even) td { background: #1c2026; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="brand-pill">Kamero Hi-Res</span>
+        <h1 class="app-title">Wedding &amp; Event Album Downloader</h1>
+      </div>
+      <div id="globalStatusPill" class="status-pill">Ready</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-strip">
+      <p>
+        Paste any public Kamero gallery or album link. The app indexes every page of the album via Kamero's API,
+        strips thumbnail resize parameters (<code>&amp;tr=...&amp;_p=...</code>) to download full-resolution originals,
+        and saves them straight to your local drive with camera filenames and capture timestamps.
+      </p>
+    </section>
+
+    <!-- Step 1: Gallery URL & Album Selection -->
+    <section class="lab-box">
+      <label class="section-label" for="galleryUrlInput">1. Kamero Gallery URL &amp; Optional Album ID</label>
+      <div class="input-row">
+        <input
+          id="galleryUrlInput"
+          type="url"
+          placeholder="https://kamero.ai/abc1234  or  https://kamero.ai/abc1234?album=<album-uuid>"
+          value=""
+        />
+        <input
+          id="albumIdInput"
+          type="text"
+          style="flex: 0 1 280px;"
+          placeholder="Optional Album ID (UUID)"
+          value=""
+        />
+        <button id="resolveBtn" class="btn-primary" type="button">Load Gallery</button>
+      </div>
+
+      <div id="resolveError" class="callout error hidden"></div>
+
+      <div id="galleryOutput" class="lab-output hidden" style="margin-top: 14px;">
+        <div class="gallery-meta">
+          <div>
+            <h2 id="galleryTitle" class="gallery-title"></h2>
+            <p id="gallerySub" class="gallery-sub"></p>
+          </div>
+          <div class="toggle-row">
+            <button id="selectAllBtn" class="tab-btn" type="button">Select All</button>
+            <button id="selectNoneBtn" class="tab-btn" type="button">Select None</button>
+          </div>
+        </div>
+        <div id="albumsGrid" class="albums-grid"></div>
+      </div>
+    </section>
+
+    <!-- Step 2: Destination & Download Settings -->
+    <details class="card" open>
+      <summary>
+        <span>2. Destination Folder &amp; Download Options</span>
+        <span id="selectedCountBadge" style="font-size: 13px; color: var(--accent-soft);">0 photos selected</span>
+      </summary>
+      <div class="card-body settings-grid">
+        <div>
+          <label class="section-label" for="outputDirInput">Save To Local Drive</label>
+          <div class="input-row">
+            <input id="outputDirInput" type="text" placeholder="Loading default folder..." />
+            <button id="browseBtn" class="tab-btn" type="button">Browse...</button>
+            <button id="openFolderBtn" class="tab-btn" type="button">Open Folder</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="section-label">Quality, Options &amp; Speed</span>
+          <div class="toggle-row" style="margin-bottom: 10px;">
+            <span style="color: var(--muted); font-size: 13px;">Resolution:</span>
+            <button class="tab-btn quality-btn active" data-quality="original" type="button">Original (Full Camera Res)</button>
+            <button class="tab-btn quality-btn" data-quality="2k" type="button">2K Processed (Smaller WebP)</button>
+          </div>
+          <div class="toggle-row">
+            <button id="optSubfolders" class="choice-btn active" type="button">Organize Event / Album Folders</button>
+            <button id="optSkipExisting" class="choice-btn active" type="button">Skip Existing (Resume)</button>
+            <button id="optTimestamps" class="choice-btn active" type="button">Preserve Photo Dates</button>
+            <span style="margin-left: 6px; color: var(--muted); font-size: 13px;">Parallel downloads:</span>
+            <button class="tab-btn conc-btn" data-conc="4" type="button">4</button>
+            <button class="tab-btn conc-btn active" data-conc="8" type="button">8</button>
+            <button class="tab-btn conc-btn" data-conc="12" type="button">12</button>
+            <button class="tab-btn conc-btn" data-conc="16" type="button">16</button>
+          </div>
+        </div>
+
+        <div class="input-row" style="padding-top: 4px;">
+          <button id="startDownloadBtn" class="btn-primary" type="button" disabled>
+            Download Hi-Res Photos
+          </button>
+          <button id="cancelBtn" class="btn-danger hidden" type="button">Cancel Download</button>
+          <button id="retryFailedBtn" class="tab-btn hidden" type="button">Retry Failed</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- Step 3: Live Progress & Recent Photos -->
+    <details id="progressCard" class="card" open>
+      <summary>
+        <span>3. Download Progress &amp; Activity</span>
+        <span id="progressSummaryText" style="font-size: 13px; color: var(--accent-soft);">Waiting to start</span>
+      </summary>
+      <div class="card-body">
+        <div id="jobMessage" class="callout info">Load a gallery above and click Download Hi-Res Photos to begin.</div>
+
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progressFraction">0 / 0 photos (0%)</span>
+          <span id="progressSpeed">Speed: — | ETA: —</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-label">Downloaded</div>
+            <div id="statDownloaded" class="stat-value" style="color: var(--mint);">0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Skipped</div>
+            <div id="statSkipped" class="stat-value" style="color: var(--amber);">0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Failed</div>
+            <div id="statFailed" class="stat-value" style="color: var(--coral);">0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Total Saved</div>
+            <div id="statBytes" class="stat-value" style="color: var(--accent);">0 MB</div>
+          </div>
+        </div>
+
+        <div id="recentSection" class="hidden">
+          <span class="section-label" style="margin-top: 10px;">Recently Processed Photos</span>
+          <div id="recentGrid" class="recent-grid"></div>
+        </div>
+
+        <div id="failedSection" class="hidden" style="margin-top: 16px;">
+          <span class="section-label" style="color: var(--coral);">Failed Downloads</span>
+          <table>
+            <thead>
+              <tr>
+                <th>Album</th>
+                <th>Filename</th>
+                <th>Error</th>
+              </tr>
+            </thead>
+            <tbody id="failedTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    const state = {
+      gallery: null,
+      selectedIds: new Set(),
+      quality: "original",
+      concurrency: 8,
+      organizeSubfolders: true,
+      skipExisting: true,
+      preserveTimestamps: true,
+      activeJobId: null,
+      pollTimer: null,
+      lastResolvedRoot: "",
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return "0 MB";
+      const mb = bytes / (1024 * 1024);
+      if (mb >= 1024) return `${(mb / 1024).toFixed(2)} GB`;
+      return `${mb.toFixed(1)} MB`;
+    }
+
+    function formatEta(seconds) {
+      if (!Number.isFinite(seconds) || seconds < 0) return "—";
+      const s = Math.round(seconds);
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      if (mins === 0) return `${rem}s`;
+      return `${mins}m ${rem}s`;
+    }
+
+    function setPill(text, mode = "") {
+      const pill = el("globalStatusPill");
+      pill.textContent = text;
+      pill.className = mode ? `status-pill ${mode}` : "status-pill";
+    }
+
+    async function apiJson(url, options = {}) {
+      const resp = await fetch(url, {
+        headers: { "Content-Type": "application/json" },
+        ...options,
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data.error || `Request failed (${resp.status})`);
+      }
+      return data;
+    }
+
+    function updateSelectionSummary() {
+      if (!state.gallery) {
+        el("selectedCountBadge").textContent = "0 photos selected";
+        el("startDownloadBtn").disabled = true;
+        return;
+      }
+      let total = 0;
+      for (const album of state.gallery.albums) {
+        if (state.selectedIds.has(album.id)) {
+          total += Number(album.photoCount || 0);
+        }
+      }
+      el("selectedCountBadge").textContent = `${total} photos selected across ${state.selectedIds.size} album(s)`;
+      el("startDownloadBtn").disabled = state.selectedIds.size === 0 || Boolean(state.pollTimer);
+      el("startDownloadBtn").textContent = total > 0
+        ? `Download Hi-Res Photos (${total})`
+        : "Download Hi-Res Photos";
+    }
+
+    function renderAlbums() {
+      const grid = el("albumsGrid");
+      grid.innerHTML = "";
+      for (const album of state.gallery.albums) {
+        const card = document.createElement("div");
+        const isSelected = state.selectedIds.has(album.id);
+        card.className = `album-card${isSelected ? " selected" : ""}`;
+
+        const coverHtml = album.coverUrl
+          ? `<img class="album-cover" src="${album.coverUrl}" alt="" loading="lazy" />`
+          : `<div class="album-cover"></div>`;
+
+        card.innerHTML = `
+          <input type="checkbox" ${isSelected ? "checked" : ""} />
+          ${coverHtml}
+          <div class="album-info">
+            <div class="album-name"></div>
+            <div class="album-count">${album.photoCount} photos</div>
+          </div>
+        `;
+        card.querySelector("input").setAttribute("aria-label", `Select ${album.name}`);
+        card.querySelector(".album-name").textContent = album.name;
+
+        card.addEventListener("click", (evt) => {
+          if (evt.target.tagName !== "INPUT") {
+            const cb = card.querySelector("input");
+            cb.checked = !cb.checked;
+          }
+          if (card.querySelector("input").checked) {
+            state.selectedIds.add(album.id);
+          } else {
+            state.selectedIds.delete(album.id);
+          }
+          card.classList.toggle("selected", state.selectedIds.has(album.id));
+          updateSelectionSummary();
+        });
+        grid.appendChild(card);
+      }
+      updateSelectionSummary();
+    }
+
+    async function loadGallery() {
+      let url = el("galleryUrlInput").value.trim();
+      const manualAlbumId = el("albumIdInput").value.trim();
+      if (manualAlbumId && url && !url.includes("album=")) {
+        url += (url.includes("?") ? "&" : "?") + `album=${encodeURIComponent(manualAlbumId)}`;
+      }
+      el("resolveError").classList.add("hidden");
+      el("resolveBtn").disabled = true;
+      el("resolveBtn").textContent = "Loading...";
+      setPill("Resolving...", "running");
+
+      try {
+        const data = await apiJson("/api/resolve", {
+          method: "POST",
+          body: JSON.stringify({ url }),
+        });
+        state.gallery = data;
+        state.selectedIds.clear();
+
+        const targetAlbum = manualAlbumId || data.selectedAlbumId;
+        if (targetAlbum && data.albums.some((a) => a.id === targetAlbum)) {
+          state.selectedIds.add(targetAlbum);
+        } else {
+          for (const a of data.albums) {
+            if (a.photoCount > 0) state.selectedIds.add(a.id);
+          }
+        }
+
+        el("galleryTitle").textContent = data.eventTitle;
+        const metaParts = [];
+        if (data.eventDate) metaParts.push(data.eventDate);
+        metaParts.push(`${data.totalPhotoCount} total photos`);
+        if (data.photographer) metaParts.push(data.photographer);
+        el("gallerySub").textContent = metaParts.join(" · ");
+
+        el("galleryOutput").classList.remove("hidden");
+        renderAlbums();
+        setPill("Gallery Ready");
+      } catch (err) {
+        el("resolveError").textContent = err.message;
+        el("resolveError").classList.remove("hidden");
+        setPill("Error", "error");
+      } finally {
+        el("resolveBtn").disabled = false;
+        el("resolveBtn").textContent = "Load Gallery";
+      }
+    }
+
+    function renderJobSnapshot(job) {
+      el("jobMessage").textContent = job.message || "";
+      state.lastResolvedRoot = job.resolvedOutputRoot || job.outputDir || "";
+
+      const total = Number(job.total || 0);
+      const completed = Number(job.completed || 0);
+      const pct = total > 0 ? Math.min(100, Math.round((completed / total) * 100)) : 0;
+
+      el("progressFill").style.width = `${pct}%`;
+      el("progressFraction").textContent =
+        job.phase === "indexing"
+          ? `Indexed ${job.indexed} / ${total || "?"} photo records...`
+          : `${completed} / ${total} photos (${pct}%)`;
+
+      const elapsed = Math.max(0.1, (job.finishedAt || Date.now() / 1000) - job.startedAt);
+      const rate = completed / elapsed;
+      const mbps = (job.bytesDownloaded / (1024 * 1024)) / elapsed;
+      const remaining = rate > 0 && total > completed ? (total - completed) / rate : NaN;
+      el("progressSpeed").textContent =
+        job.phase === "downloading"
+          ? `${rate.toFixed(1)} photos/s (${mbps.toFixed(1)} MB/s) · ETA ${formatEta(remaining)}`
+          : `Elapsed ${formatEta(elapsed)}`;
+
+      el("statDownloaded").textContent = String(job.downloaded || 0);
+      el("statSkipped").textContent = String(job.skipped || 0);
+      el("statFailed").textContent = String(job.failed || 0);
+      el("statBytes").textContent = formatBytes(job.bytesDownloaded || 0);
+      el("progressSummaryText").textContent = `${pct}% · ${job.phase}`;
+
+      if (job.recentItems && job.recentItems.length > 0) {
+        el("recentSection").classList.remove("hidden");
+        const grid = el("recentGrid");
+        grid.innerHTML = "";
+        for (const item of job.recentItems.slice(0, 18)) {
+          const tile = document.createElement("div");
+          tile.className = "photo-tile";
+          const dims = item.width && item.height ? `${item.width}×${item.height}` : "";
+          tile.innerHTML = `
+            <img src="${item.thumbUrl}" alt="" loading="lazy" />
+            <div class="photo-tile-body">
+              <div class="photo-filename"></div>
+              <div class="photo-meta-row">
+                <span>${dims}</span>
+                <span class="badge ${item.status}">${item.status}</span>
+              </div>
+            </div>
+          `;
+          tile.querySelector(".photo-filename").textContent = item.filename || item.originalName;
+          grid.appendChild(tile);
+        }
+      }
+
+      if (job.failedItems && job.failedItems.length > 0) {
+        el("failedSection").classList.remove("hidden");
+        const tbody = el("failedTableBody");
+        tbody.innerHTML = "";
+        for (const fail of job.failedItems) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td></td><td></td><td></td>`;
+          tr.children[0].textContent = fail.albumName;
+          tr.children[1].textContent = fail.filename;
+          tr.children[2].textContent = fail.error;
+          tbody.appendChild(tr);
+        }
+      } else {
+        el("failedSection").classList.add("hidden");
+      }
+
+      const isActive = job.phase === "indexing" || job.phase === "downloading";
+      el("cancelBtn").classList.toggle("hidden", !isActive);
+      el("retryFailedBtn").classList.toggle("hidden", isActive || !(job.failed > 0));
+
+      if (!isActive) {
+        stopPolling();
+        updateSelectionSummary();
+        if (job.phase === "completed") setPill("Completed", "done");
+        else if (job.phase === "error") setPill("Failed", "error");
+        else if (job.phase === "cancelled") setPill("Cancelled");
+      } else {
+        setPill(job.phase === "indexing" ? "Indexing..." : `Downloading ${pct}%`, "running");
+      }
+    }
+
+    function stopPolling() {
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+    }
+
+    function startPolling(jobId) {
+      stopPolling();
+      const poll = async () => {
+        try {
+          const job = await apiJson(`/api/download/status?jobId=${encodeURIComponent(jobId)}`);
+          renderJobSnapshot(job);
+        } catch (err) {
+          stopPolling();
+          setPill("Poll Error", "error");
+        }
+      };
+      poll();
+      state.pollTimer = setInterval(poll, 350);
+    }
+
+    async function startDownload() {
+      if (!state.gallery) return;
+      const selectedAlbums = state.gallery.albums.filter((a) => state.selectedIds.has(a.id));
+      if (selectedAlbums.length === 0) return;
+
+      el("startDownloadBtn").disabled = true;
+      setPill("Starting...", "running");
+      try {
+        const res = await apiJson("/api/download/start", {
+          method: "POST",
+          body: JSON.stringify({
+            eventDocId: state.gallery.eventDocId,
+            eventTitle: state.gallery.eventTitle,
+            whitelabelId: state.gallery.whitelabelId,
+            albums: selectedAlbums,
+            outputDir: el("outputDirInput").value.trim(),
+            quality: state.quality,
+            concurrency: state.concurrency,
+            skipExisting: state.skipExisting,
+            preserveTimestamps: state.preserveTimestamps,
+            organizeSubfolders: state.organizeSubfolders,
+          }),
+        });
+        state.activeJobId = res.jobId;
+        startPolling(res.jobId);
+      } catch (err) {
+        el("jobMessage").textContent = `Could not start download: ${err.message}`;
+        setPill("Error", "error");
+        updateSelectionSummary();
+      }
+    }
+
+    function bindToggle(btnId, stateKey) {
+      el(btnId).addEventListener("click", () => {
+        state[stateKey] = !state[stateKey];
+        el(btnId).classList.toggle("active", state[stateKey]);
+      });
+    }
+
+    document.querySelectorAll(".quality-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.quality = btn.dataset.quality;
+        document.querySelectorAll(".quality-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".conc-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.concurrency = Number(btn.dataset.conc);
+        document.querySelectorAll(".conc-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    bindToggle("optSubfolders", "organizeSubfolders");
+    bindToggle("optSkipExisting", "skipExisting");
+    bindToggle("optTimestamps", "preserveTimestamps");
+
+    el("resolveBtn").addEventListener("click", loadGallery);
+    el("galleryUrlInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loadGallery();
+    });
+    el("albumIdInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loadGallery();
+    });
+
+    el("selectAllBtn").addEventListener("click", () => {
+      if (!state.gallery) return;
+      state.gallery.albums.forEach((a) => state.selectedIds.add(a.id));
+      renderAlbums();
+    });
+
+    el("selectNoneBtn").addEventListener("click", () => {
+      state.selectedIds.clear();
+      renderAlbums();
+    });
+
+    el("browseBtn").addEventListener("click", async () => {
+      try {
+        const res = await apiJson("/api/browse-folder", {
+          method: "POST",
+          body: JSON.stringify({ initialDir: el("outputDirInput").value.trim() }),
+        });
+        if (res.path) el("outputDirInput").value = res.path;
+      } catch (err) {
+        el("jobMessage").textContent = err.message;
+      }
+    });
+
+    el("openFolderBtn").addEventListener("click", async () => {
+      const target = state.lastResolvedRoot || el("outputDirInput").value.trim();
+      try {
+        await apiJson("/api/open-folder", {
+          method: "POST",
+          body: JSON.stringify({ path: target }),
+        });
+      } catch (err) {
+        el("jobMessage").textContent = err.message;
+      }
+    });
+
+    el("startDownloadBtn").addEventListener("click", startDownload);
+
+    el("cancelBtn").addEventListener("click", async () => {
+      if (!state.activeJobId) return;
+      await apiJson("/api/download/cancel", {
+        method: "POST",
+        body: JSON.stringify({ jobId: state.activeJobId }),
+      });
+    });
+
+    el("retryFailedBtn").addEventListener("click", async () => {
+      if (!state.activeJobId) return;
+      try {
+        const res = await apiJson("/api/download/retry-failed", {
+          method: "POST",
+          body: JSON.stringify({ jobId: state.activeJobId }),
+        });
+        state.activeJobId = res.jobId;
+        startPolling(res.jobId);
+      } catch (err) {
+        el("jobMessage").textContent = err.message;
+      }
+    });
+
+    // Initialize default download path on page load
+    apiJson("/api/health").then((data) => {
+      if (data.defaultOutputDir) {
+        el("outputDirInput").value = data.defaultOutputDir;
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>
